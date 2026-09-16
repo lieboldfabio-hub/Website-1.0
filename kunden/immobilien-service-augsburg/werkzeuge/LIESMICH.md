@@ -1,6 +1,6 @@
 # Prüfskripte
 
-Fünf Skripte, die vor jedem Ausliefern laufen. Sie brauchen Playwright und
+Sechs Skripte, die vor jedem Ausliefern laufen. Sie brauchen Playwright und
 eine laufende Vorschau; die Adresse kommt aus `U`, sonst `http://127.0.0.1:4173`.
 
 ```bash
@@ -11,6 +11,10 @@ node werkzeuge/fluss.mjs      # Scrollfluss, auch mit 4× gedrosselter CPU
 node werkzeuge/ganzseiten.mjs # Bilder der ganzen Seiten + versteckter Inhalt
 node werkzeuge/karten.mjs     # Rundgang: sitzen die Karten, ist alles zu sehen
 node werkzeuge/regeln.mjs     # braucht keine Vorschau: prüft das Stylesheet
+
+# und für den Vorschau-Bau, der im Artefakt liegt:
+npx vite preview --outDir dist-vorschau --port 4180 &
+node werkzeuge/vorschau.mjs   # trägt jeder Weg hinter dem #?
 ```
 
 Was sie durchsetzen — und warum:
@@ -52,6 +56,13 @@ achsenparallele Hüllrechteck der perspektivischen Projektion, und zwei davon
 wird deshalb nur an der frontalen Karte, per Treffertest. Und welche das ist,
 sagt der Drehwinkel aus der Matrix, nicht die Breite — eine gedrehte Karte, die
 näher steht, ist durch die Perspektive breiter als eine frontale weiter hinten.
+
+**`vorschau.mjs`** — für den Bau mit `VITE_VORSCHAU=1`, also den, der im
+Artefakt liegt und den man ohne Server öffnet. Er tauscht den Router, deshalb
+greift `pruefen.mjs` dort nicht: es sucht `href="/ausstellung"` und findet
+`href="#/ausstellung"`. Hier wird stattdessen jeder Weg hinter dem `#` einzeln
+angesteuert — die Liste kommt aus dem Dokument, eine neue Seite wird also
+mitgeprüft, ohne dass jemand daran denken muss.
 
 **`regeln.mjs`** — kein `box-shadow` und keine Geometrie in `@keyframes` oder
 `transition`. Beides läuft im Mal- oder Layoutschritt und ist genau die Art

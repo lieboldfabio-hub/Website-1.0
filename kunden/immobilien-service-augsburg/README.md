@@ -24,12 +24,32 @@ Prüfen (braucht Playwright und eine laufende Vorschau — Einzelheiten in
 node werkzeuge/pruefen.mjs     # 30 Prüfungen
 node werkzeuge/fluss.mjs       # Scrollfluss, auch mit gedrosselter CPU
 node werkzeuge/ganzseiten.mjs  # Ganzseitenbilder + versteckter Inhalt
+node werkzeuge/karten.mjs      # Rundgang: Kartensitz auf vier Geräten
 node werkzeuge/regeln.mjs      # Stylesheet-Regeln, ohne Vorschau
 ```
 
-Vorschau ohne Server-Umleitung:
-`VITE_VORSCHAU=1 npx vite build --outDir dist-vorschau` — hängt die Adressen
-der Unterseiten hinter ein `#`.
+## Die Vorschau zum Herzeigen
+
+```bash
+VITE_VORSCHAU=1 npx vite build --outDir dist-vorschau
+```
+
+Hängt die Adressen der Unterseiten hinter ein `#` (HashRouter) und setzt die
+Basis auf `./`. Beides braucht jede Umgebung ohne eigene Server-Umleitung —
+das veröffentlichte Artefakt ebenso wie ein Doppelklick auf eine lokale Datei.
+
+**`dist-vorschau/` steht in `.gitignore` und muss nach jeder Änderung neu
+gebaut werden.** Passiert das nicht, zeigt die Vorschau weiter den alten
+Stand: Sie lädt anstandslos, weil die Dateinamen mit dem alten Hash noch
+existieren — nur ist eben nichts von der Änderung darin. Genau so ist einmal
+eine längst behobene Sache als „immer noch da" zurückgekommen. Wer die
+Vorschau erneuert, überträgt darum auch die **neuen Dateinamen** in die
+Artefaktseite; sie stehen in `dist-vorschau/index.html`.
+
+Weil dieser Bau den Router tauscht, greift `werkzeuge/pruefen.mjs` dort nicht
+(es sucht `href="/ausstellung"`, findet aber `href="#/ausstellung"`). Für die
+Adressen im Vorschau-Bau ist das kein Mangel dieses Baus, sondern ein anderer
+Prüfgegenstand: jeder Weg hinter dem `#` wird einzeln angesteuert.
 
 ## Die Marke
 
