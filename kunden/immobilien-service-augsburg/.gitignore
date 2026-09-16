@@ -4,3 +4,5 @@ dist/
 *.local
 dist-vorschau/
 bilder-pruefung/
+vorfuehrung/
+.einzeldatei-bau/

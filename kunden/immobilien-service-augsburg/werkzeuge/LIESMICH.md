@@ -35,3 +35,23 @@ Maschine statt eines Gedächtnisses.
 **`regeln.mjs`** — kein `box-shadow` und keine Geometrie in `@keyframes` oder
 `transition`. Beides läuft im Mal- oder Layoutschritt und ist genau die Art
 Kosten, die die Vorfassung unbrauchbar gemacht hat.
+
+## Für eine Vorführung beim Kunden
+
+```bash
+npm run build              # dist/ — das kommt auf Netlify (Drag & Drop reicht)
+node werkzeuge/eine-datei.mjs   # vorfuehrung/Marion-Sens-Website.html
+```
+
+Die Einzeldatei ist die ganze Seite in einer HTML: Stylesheet, Skript und
+Schriften eingebettet, Adressen hinter dem `#`. Doppelklick genügt, kein
+Server, kein Internet — für den Fall, dass beim Termin das WLAN streikt.
+
+Zwei Fallen stecken darin, beide schon einmal zugeschnappt:
+
+- **Einsetzen nur mit einer Funktion als Ersatz.** `String.replace` mit einem
+  String deutet `$&` und `` $` `` als Sondersequenzen; in minifiziertem
+  JavaScript kommen die vor, und der Code kommt zerstückelt an.
+- **Das Skript gehört ans Ende des Body und darf kein Modul sein.** Über
+  `file://` verweigert der Browser Module; ein klassisches Skript im Kopf
+  läuft dagegen los, bevor es den Container gibt, in den React zeichnet.
