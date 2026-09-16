@@ -1360,14 +1360,35 @@ section[id], :target { scroll-margin-top: calc(var(--kopfzeile-hoehe) + var(--a5
   hinter dem Kreis spiegelverkehrte Karten und fingen obendrein den Zeiger ab.
 */
 .rundgang-karte {
+  /*
+    Höhe und Breite stehen als Variablen da, weil der negative Rand sie
+    braucht: die Karte hängt an `top: 50%` und zieht sich um ihre halbe Höhe
+    zurück. Stand dort eine feste Zahl und die Karte wuchs, blieb die Mitte
+    stehen und alles darunter lief aus der Bühne — genau das passierte auf
+    Touchgeräten, als das Textfeld dauerhaft offen stand.
+
+    `svh` statt einer festen Zahl: die Bühne ist ein Fenster hoch, die Karte
+    muss hineinpassen. Auf einem flachen Fenster schrumpft sie mit.
+  */
+  --karte-b: 21rem;
+  --karte-h: min(27rem, 66svh);
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 21rem;
-  height: 27rem;
-  margin: -13.5rem 0 0 -10.5rem;
-  display: flex;
-  flex-direction: column;
+  width: var(--karte-b);
+  height: var(--karte-h);
+  margin: calc(var(--karte-h) / -2) 0 0 calc(var(--karte-b) / -2);
+  /*
+    Ein Raster, kein Flussstapel — damit das Aufdeckfeld exakt auf der
+    Zeichnung liegen kann und nirgends sonst. Legte es sich wie früher über
+    die ganze untere Kartenhälfte, verschwände beim Zeigen die Überschrift,
+    also gerade das, was sagt, worum es geht. Zeichnung und Feld teilen sich
+    jetzt dieselbe Rasterzelle; Nummer, Kategorie und Titel haben ihre eigene
+    und bleiben immer stehen.
+  */
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "blatt" "schild";
   padding: var(--a4) var(--a4) var(--a5);
   border-radius: var(--radius-l);
   /* Deutlich heller als der Raum: --dunkel-erhoben allein reicht nicht,
@@ -1396,10 +1417,11 @@ section[id], :target { scroll-margin-top: calc(var(--kopfzeile-hoehe) + var(--a5
 }
 
 .karte-blatt {
-  flex: 1 1 auto;
+  grid-area: blatt;
   display: grid;
   place-items: center;
   min-height: 0;
+  overflow: hidden;
   color: var(--akzent-hell);
   border-radius: var(--radius-m);
   background: linear-gradient(
@@ -1412,7 +1434,7 @@ section[id], :target { scroll-margin-top: calc(var(--kopfzeile-hoehe) + var(--a5
 }
 .karte-blatt svg { display: block; width: 100%; height: auto; max-height: 100%; }
 
-.karte-schild { flex: none; padding-top: var(--a4); }
+.karte-schild { grid-area: schild; padding-top: var(--a4); }
 .karte-kopf { display: flex; align-items: center; gap: var(--a3); margin: 0 0 var(--a2); }
 .karte-nummer {
   font-family: var(--schrift-display);
@@ -1445,7 +1467,8 @@ section[id], :target { scroll-margin-top: calc(var(--kopfzeile-hoehe) + var(--a5
 
   - `:focus-within` deckt ebenso auf. Wer mit der Tastatur auf den Knopf
     tabbt, soll denselben Text sehen wie jemand mit einer Maus.
-  - Wo es kein Zeigen gibt (`hover: none`), steht das Feld dauerhaft offen.
+  - Wo es kein Zeigen gibt (`hover: none`), steht das Feld dauerhaft offen —
+    dann aber in einer eigenen Zeile unter dem Titel, nicht auf der Zeichnung.
     Ein Touchgerät hat keinen Zeiger, den man darüberhalten könnte.
   - Bewegt sich nur `opacity` und `transform`, nie die Höhe: die Karte darf
     beim Aufdecken nicht wachsen, sonst springt der Kreis.
@@ -1454,20 +1477,22 @@ section[id], :target { scroll-margin-top: calc(var(--kopfzeile-hoehe) + var(--a5
   unsichtbare Knöpfe die Klicks ab.
 */
 .karte-tafel {
-  position: absolute;
-  inset: 32% 0 0;
+  /* Dieselbe Rasterzelle wie die Zeichnung: das Feld deckt sie ab und nichts
+     sonst. Der Titel darunter bleibt lesbar. */
+  grid-area: blatt;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: var(--a6) var(--a4) var(--a5);
-  border-radius: 0 0 var(--radius-l) var(--radius-l);
+  min-height: 0;
+  padding: var(--a5) var(--a3) var(--a3);
+  border-radius: var(--radius-m);
   /* Deckend, wo der Text steht, und nach oben auslaufend: der Absatz muss
      lesbar sein, die Zeichnung darf oben noch durchscheinen. */
   background: linear-gradient(
     to top,
     var(--dunkel-tief) 0%,
-    var(--dunkel-tief) 62%,
-    color-mix(in srgb, var(--dunkel-tief) 88%, transparent) 84%,
+    var(--dunkel-tief) 68%,
+    color-mix(in srgb, var(--dunkel-tief) 88%, transparent) 88%,
     transparent 100%
   );
   opacity: 0;
@@ -1488,9 +1513,38 @@ section[id], :target { scroll-margin-top: calc(var(--kopfzeile-hoehe) + var(--a5
   transform: none;
   pointer-events: auto;
 }
+/*
+  Kein Zeiger, also nichts aufzudecken: das Feld steht offen.
+
+  Zwei Dinge sind dann anders. Es bekommt eine eigene Rasterzeile unter dem
+  Titel, statt auf der Zeichnung zu liegen — dauerhaft auf ihr liegend nähme es
+  ihr jeden Sinn. Und die Karte bekommt mehr Platz, behält aber eine feste
+  Höhe.
+
+  Die feste Höhe ist der Punkt. Ließe man die Karte hier wachsen, bliebe ihre
+  Mitte stehen — sie hängt an `top: 50%` und zieht sich nur um ihre halbe Höhe
+  zurück — und alles darunter liefe aus der Bühne. Genau so war auf einem
+  Tablet nur der obere Teil jeder Karte zu sehen. Platz macht stattdessen die
+  Zeichnung: sie ist die einzige dehnbare Zeile.
+*/
 @media (hover: none) {
-  .karte-tafel { position: static; opacity: 1; transform: none; pointer-events: auto; background: none; padding: var(--a4) 0 0; }
-  .rundgang-karte { height: auto; }
+  .rundgang-karte {
+    --karte-b: min(23rem, 76vw);
+    --karte-h: min(34rem, 78svh);
+    /* Eine Zeile mehr: das Feld steht hier nicht auf der Zeichnung, sondern
+       unter dem Titel. Platz macht die Zeichnung — sie ist die einzige
+       dehnbare Zeile. */
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-areas: "blatt" "schild" "tafel";
+  }
+  .karte-tafel {
+    grid-area: tafel;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    background: none;
+    padding: var(--a4) 0 0;
+  }
 }
 
 /*
@@ -1703,12 +1757,16 @@ section[id], :target { scroll-margin-top: calc(var(--kopfzeile-hoehe) + var(--a5
     left: auto; top: auto; margin: 0;
     flex: 0 0 min(84vw, 22rem);
     height: auto;
+    /* Alle drei Zeilen wachsen mit dem Inhalt: die Karte steht in einer
+       Reihe und darf so hoch werden, wie sie mag. */
+    grid-template-rows: auto auto auto;
+    grid-template-areas: "blatt" "schild" "tafel";
     scroll-snap-align: center;
     transform: none;
   }
   .karte-blatt { min-height: 12rem; }
   .karte-tafel {
-    position: static;
+    grid-area: tafel;
     opacity: 1;
     transform: none;
     pointer-events: auto;
@@ -1750,10 +1808,12 @@ section[id], :target { scroll-margin-top: calc(var(--kopfzeile-hoehe) + var(--a5
     left: auto; top: auto; margin: 0;
     flex: 0 0 min(84vw, 22rem);
     height: auto;
+    grid-template-rows: auto auto auto;
+    grid-template-areas: "blatt" "schild" "tafel";
     scroll-snap-align: center;
     transform: none;
   }
-  .karte-tafel { position: static; opacity: 1; transform: none; pointer-events: auto; background: none; padding: var(--a4) 0 0; }
+  .karte-tafel { grid-area: tafel; opacity: 1; transform: none; pointer-events: auto; background: none; padding: var(--a4) 0 0; }
 }
 
 /* Architektur- und Kompetenzabschnitte der Ausstellungsseite */

@@ -1,6 +1,6 @@
 # Prüfskripte
 
-Vier Skripte, die vor jedem Ausliefern laufen. Sie brauchen Playwright und
+Fünf Skripte, die vor jedem Ausliefern laufen. Sie brauchen Playwright und
 eine laufende Vorschau; die Adresse kommt aus `U`, sonst `http://127.0.0.1:4173`.
 
 ```bash
@@ -9,6 +9,7 @@ npx vite preview &            # liefert auf 4173 aus
 node werkzeuge/pruefen.mjs    # 30 Prüfungen: Seiten, Fahrten, Formular, Konsole
 node werkzeuge/fluss.mjs      # Scrollfluss, auch mit 4× gedrosselter CPU
 node werkzeuge/ganzseiten.mjs # Bilder der ganzen Seiten + versteckter Inhalt
+node werkzeuge/karten.mjs     # Rundgang: sitzen die Karten, ist alles zu sehen
 node werkzeuge/regeln.mjs     # braucht keine Vorschau: prüft das Stylesheet
 ```
 
@@ -31,6 +32,26 @@ jedes Element mit Text, das unsichtbar ist und nicht `aria-hidden` trägt.
 Inhalt, der auf einen Beobachter wartet, fehlt sonst in jeder Linkvorschau.
 Dieser Fehler ist in diesem Projekt dreimal passiert; seitdem prüft ihn eine
 Maschine statt eines Gedächtnisses.
+
+**`karten.mjs`** — jede Karte des Rundgangs sitzt ganz in der Bühne, und
+alles darauf ist zu sehen. Zwei Fehler hat es gefangen, die eine Seitenbreite
+allein nicht zeigt:
+
+- Auf einem Tablet stand nur der obere Teil jeder Karte im Bild. Die Karte
+  hängt an `top: 50%` und zieht sich um ihre halbe Höhe zurück; ließ man sie
+  wachsen — dort steht das Textfeld dauerhaft offen —, blieb die Mitte stehen
+  und der Rest lief unten hinaus. `hover: none` greift auf einem 1024-px-Gerät,
+  der Wischbahn-Rückfall aber erst unter 900 px: genau dieses Loch.
+- Beim Zeigen verdeckte das Aufdeckfeld die Überschrift, weil es über der
+  ganzen unteren Kartenhälfte lag.
+
+Zwei Dinge beim Messen, die nicht offensichtlich sind. Für Verdeckung taugt
+`getBoundingClientRect` an einer gedrehten Karte nicht: es liefert das
+achsenparallele Hüllrechteck der perspektivischen Projektion, und zwei davon
+überlappen sich zwangsläufig, ohne dass im Bild etwas verdeckt wäre. Gemessen
+wird deshalb nur an der frontalen Karte, per Treffertest. Und welche das ist,
+sagt der Drehwinkel aus der Matrix, nicht die Breite — eine gedrehte Karte, die
+näher steht, ist durch die Perspektive breiter als eine frontale weiter hinten.
 
 **`regeln.mjs`** — kein `box-shadow` und keine Geometrie in `@keyframes` oder
 `transition`. Beides läuft im Mal- oder Layoutschritt und ist genau die Art

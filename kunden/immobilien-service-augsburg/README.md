@@ -159,15 +159,33 @@ Abstandssystem neben `tokens.css` löst kein Problem, das dieses Projekt hat.
 
 Auf einer Karte des Rundgangs steht beim Scrollen nur Nummer, Kategorie und
 Titel. Absatz und Knopf liegen in `.karte-tafel` und kommen beim Zeigen
-hervor. Drei Dinge hängen daran und dürfen beim Ändern nicht verlorengehen:
+hervor.
+
+Die Karte ist dafür ein Raster aus zwei Zeilen — Zeichnung, dann Schild mit
+Nummer, Kategorie und Titel. Das Aufdeckfeld belegt dieselbe Zelle wie die
+**Zeichnung**, und nur die. Das ist der Punkt der ganzen Anordnung: Solange
+es über der unteren Kartenhälfte lag, verdeckte es beim Zeigen die
+Überschrift — also gerade das, was sagt, worum es geht.
+
+Vier Dinge hängen daran und dürfen beim Ändern nicht verlorengehen:
 
 - **`:focus-within` deckt ebenso auf.** Sonst käme nur mit der Maus jemand an
   den Text. `werkzeuge/ganzseiten.mjs` weist das nach: es fokussiert jedes
   `data-aufdecken` und verlangt, dass es dann sichtbar ist.
 - **Wo es kein Zeigen gibt, steht das Feld offen** (`hover: none`, und unter
-  900 px ohnehin).
-- **Bewegt wird nur `opacity` und `transform`, nie die Höhe** — die Karte darf
-  beim Aufdecken nicht wachsen, sonst springt der Kreis.
+  900 px ohnehin) — dann in einer **dritten** Rasterzeile unter dem Titel,
+  nicht auf der Zeichnung: dauerhaft auf ihr liegend nähme es ihr jeden Sinn.
+- **Die Karte wächst nie.** Sie hängt an `top: 50%` und zieht sich um ihre
+  halbe Höhe zurück (`--karte-h`, in `svh`, damit sie auf einem flachen
+  Fenster mitschrumpft). Wächst sie, bleibt ihre Mitte stehen und der Rest
+  läuft unten aus der Bühne — auf einem Tablet war deshalb nur der obere Teil
+  jeder Karte zu sehen. Platz macht stattdessen die Zeichnung: sie ist die
+  einzige dehnbare Zeile.
+- **Bewegt wird nur `opacity` und `transform`, nie die Höhe** — sonst springt
+  der Kreis beim Aufdecken.
+
+`werkzeuge/karten.mjs` prüft beides maschinell, auf Zeiger- und auf
+Touchgeräten.
 
 ## Beim Ändern beachten
 
@@ -209,6 +227,11 @@ hervor. Drei Dinge hängen daran und dürfen beim Ändern nicht verlorengehen:
 - **Rückseitige Karten dürfen den Zeiger nicht fangen.**
   `backface-visibility: hidden` erledigt das — geprüft, nicht angenommen:
   `elementFromPoint` auf der Rückseite trifft die vordere Karte.
+- **Eine Breitenabfrage ersetzt keine Zeigerabfrage.** `hover: none` gilt
+  schon auf einem 1024 px breiten Tablet, die Wischbahn beginnt aber erst
+  unter 900 px. Dazwischen liegt ein Gerät, das den Kreis zeigt und trotzdem
+  keinen Zeiger hat; dort ist jede Regel zu prüfen, die an einem der beiden
+  hängt.
 - **Das Selbstzeichnen des Rundgangs hängt an der Einfahrt, nicht an der
   Drehung.** Auf dem Kreis sieht man immer drei Karten, darunter die, die als
   letzte drankommt — hinge ihr Zeichnen an ihrer eigenen Mitte, stünde sie die
