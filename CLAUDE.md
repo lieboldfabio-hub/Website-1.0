@@ -1,7 +1,7 @@
 # Website-1.0
 
 Agenturauftritt von S & F Webseiten, fünf Beispielprojekte, das interne KI-Studio
-und die Remote-Bridge (ChatGPT steuert Claude Code auf Fabios Mac).
+und die Remote-Bridge (ChatGPT steuert Claude Code auf einem Mac).
 Statisch, ausgeliefert über GitHub Pages (`.github/workflows/pages.yml`).
 
 ## Zuerst: das Gedächtnis holen
@@ -34,7 +34,7 @@ Bei „der Website" immer klären, welche gemeint ist.
 | `kunden/` | Kundenprojekte, werden in eigene private Repos ausgelagert |
 | `ai-studio/` | KI-Studio: Node/Express-Backend für Bild- und Videogenerierung |
 | `werkzeuge/` | Skripte, u. a. Export eines Kundenprojekts |
-| `remote-bridge/` | ChatGPT × Claude Code Remote Bridge für Fabios Mac (Node, MCP + OAuth); Projektnotiz `30-Projekte/Remote-Bridge.md` |
+| `remote-bridge/` | ChatGPT × Claude Code Remote Bridge für den Mac eines Kollegen (Node, MCP + OAuth); Projektnotiz `30-Projekte/Remote-Bridge.md` |
 
 ## Sprache
 
