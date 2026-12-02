@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Claude Bridge</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<section id="login" class="auth" hidden>
+  <main class="card">
+    <h1>Claude Bridge</h1>
+    <p class="muted">Anmeldung am Mac. Passphrase plus Code aus der Authenticator-App oder ein Kopplungscode (<code>bridge pair</code> am Mac).</p>
+    <form id="login-form" autocomplete="off">
+      <label>Passphrase<input type="password" name="passphrase" required autocomplete="current-password"></label>
+      <label>Code<input name="code" required autocapitalize="characters" placeholder="123456 oder ABCD-EFGH"></label>
+      <label>Gerätename<input name="device" maxlength="80" placeholder="iPad"></label>
+      <button class="primary">Anmelden</button>
+      <p class="error" id="login-error" hidden></p>
+    </form>
+  </main>
+</section>
+
+<section id="locked" class="auth" hidden>
+  <main class="card">
+    <h1>Bridge gesperrt</h1>
+    <p id="locked-reason"></p>
+    <p class="muted">Entsperren geht nur direkt am Mac: <code>bridge unlock</code></p>
+  </main>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div>
+      <strong id="host">Mac</strong>
+      <span class="muted" id="me"></span>
+    </div>
+    <div class="top-actions">
+      <button id="logout" class="ghost">Abmelden</button>
+      <button id="panic" class="danger">Notaus</button>
+    </div>
+  </header>
+
+  <section id="pending-box" class="panel attention" hidden>
+    <h2>Freigaben</h2>
+    <ul id="pending" class="list"></ul>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="jobs" class="active">Aufträge</button>
+    <button data-tab="new">Neu</button>
+    <button data-tab="chat" id="tab-chat" hidden>Chat</button>
+    <button data-tab="devices">Geräte</button>
+    <button data-tab="log">Protokoll</button>
+  </nav>
+
+  <section data-panel="jobs" class="panel">
+    <ul id="jobs" class="list"></ul>
+  </section>
+
+  <section data-panel="job" class="panel" hidden>
+    <button class="ghost" id="job-back">← Zurück</button>
+    <h2 id="job-title"></h2>
+    <p class="muted" id="job-meta"></p>
+    <div class="row">
+      <button id="job-cancel" class="danger" hidden>Abbrechen</button>
+      <button id="job-continue" hidden>Claude-Session fortsetzen</button>
+    </div>
+    <pre id="job-output" class="output"></pre>
+  </section>
+
+  <section data-panel="new" class="panel" hidden>
+    <form id="claude-form" class="stack">
+      <h2>Claude Code beauftragen</h2>
+      <label>Projekt<select name="project" class="projects"></select></label>
+      <label>Auftrag<textarea name="prompt" rows="5" required placeholder="z. B. Behebe den fehlschlagenden Test in …"></textarea></label>
+      <label>Session fortsetzen (optional)<select name="session_id" id="sessions"><option value="">Neue Session</option></select></label>
+      <label>Modus<select name="permission_mode">
+        <option value="acceptEdits">Dateien ändern (acceptEdits)</option>
+        <option value="plan">Nur planen (plan)</option>
+        <option value="auto">Automatisch (auto)</option>
+        <option value="bypassPermissions">Ohne Rückfragen (braucht Freigabe)</option>
+      </select></label>
+      <button class="primary">Starten</button>
+    </form>
+    <form id="run-form" class="stack">
+      <h2>Terminalbefehl</h2>
+      <label>Projekt<select name="project" class="projects"></select></label>
+      <label>Unterordner (optional)<input name="cwd" placeholder="."></label>
+      <label>Befehl<input name="command" required placeholder="git status" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <button class="primary">Ausführen</button>
+    </form>
+    <p class="error" id="new-error" hidden></p>
+  </section>
+
+  <section data-panel="chat" class="panel" hidden>
+    <p class="muted">Chat über die OpenAI Responses API (kostet API-Guthaben). Gleiche Werkzeuge und Freigaben wie in ChatGPT.</p>
+    <div id="chat-log" class="chat"></div>
+    <form id="chat-form" class="row">
+      <input name="message" required placeholder="Was soll auf dem Mac passieren?">
+      <button class="primary">Senden</button>
+    </form>
+  </section>
+
+  <section data-panel="devices" class="panel" hidden>
+    <h2>Verknüpfte Geräte</h2>
+    <ul id="grants" class="list"></ul>
+    <p class="muted" id="conn"></p>
+  </section>
+
+  <section data-panel="log" class="panel" hidden>
+    <h2>Protokoll</h2>
+    <ul id="audit" class="list mono"></ul>
+  </section>
+</div>
+</body>
+</html>
