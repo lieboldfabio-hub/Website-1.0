@@ -75,5 +75,23 @@ else
 fi
 
 echo
-info "Fertig. Nächster Schritt: die Anleitung in README.md, Abschnitt „ChatGPT verbinden“."
-echo "Notfall: 'bridge panic' sperrt sofort alles."
+STATUS="$(node "$ROOT/bin/bridge.js" status 2>&1 || true)"
+URL="$(printf '%s\n' "$STATUS" | sed -n 's/^ChatGPT-MCP: *//p' | head -1)"
+if [[ "$STATUS" == *"NICHT aktiv"* || -z "$URL" ]]; then
+  warn "Der Tunnel läuft noch nicht. Die letzten Zeilen aus dem Log:"
+  node "$ROOT/bin/bridge.js" logs 15 || true
+  echo
+  echo "Beim ersten Mal mit Tailscale steht dort ein Link: im Browser öffnen, Funnel erlauben,"
+  echo "dann in einem NEUEN Terminal-Fenster:  bridge restart   – danach zeigt  bridge status  die Adresse."
+else
+  printf '%s' "$URL" | pbcopy
+  info "════════════════════════════════════════════════════════════"
+  info " Fertig! Deine Adresse für ChatGPT (schon in der Zwischenablage):"
+  echo
+  info "   $URL"
+  echo
+  info "════════════════════════════════════════════════════════════"
+  echo "In ChatGPT: Plugins → „+“ → „Add custom MCP server“ → Adresse einfügen → OAuth."
+  if ask "ChatGPT jetzt im Browser öffnen?" j; then open "https://chatgpt.com"; fi
+fi
+echo "Notfall: 'bridge panic' sperrt sofort alles. Anleitung: README.md"

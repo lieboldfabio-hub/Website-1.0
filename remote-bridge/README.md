@@ -69,6 +69,12 @@ cd ~/Pfad/zu/Website-1.0/remote-bridge
 ./scripts/install-macos.sh
 ```
 
+Oder ohne Terminal: im Finder `Installieren.command` doppelklicken.
+
+**Zum Weitergeben** an jemanden ohne Zugriff auf dieses Repo: `./scripts/paket-bauen.sh` baut
+`claude-bridge.zip` (ohne `node_modules`). Die Anleitung zum Mitgeben in Kurzform: ZIP entpacken,
+Ordner in den Benutzerordner ziehen, `Installieren.command` doppelklicken.
+
 Das Skript prüft Node.js (installiert es bei Bedarf über Homebrew), installiert die
 Abhängigkeiten, legt den Befehl `bridge` an (`~/.local/bin`), prüft Claude Code, git, gh und
 den Tunnel, startet `bridge setup` und danach die Bridge. Autostart nur, wenn du ihn ausdrücklich
@@ -337,6 +343,7 @@ Tests selbst ausführen: `npm install && npm test` (nicht als root).
 | „Bridge ist gesperrt“ | am Mac `bridge unlock` |
 | Claude-Auftrag: „Nicht erlaubte Werkzeuge: Bash“ | Befehl zu `claude.allowedTools` hinzufügen oder `permission_mode` wählen |
 | Claude Code nicht gefunden (Autostart) | `bridge autostart disable && bridge autostart enable` – übernimmt den aktuellen PATH |
+| „Operation not permitted“ bei Projekten in *Dokumente* oder *Schreibtisch* (nur mit Autostart) | macOS schützt diese Ordner vor Hintergrunddiensten. Ohne Autostart starten (`bridge start` im Terminal) oder unter Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff `node` erlauben |
 | Cloudflare-Adresse hat sich geändert | Connector in ChatGPT mit neuer Adresse neu anlegen, oder Tailscale nutzen |
 
 ---
