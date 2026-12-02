@@ -55,7 +55,7 @@ test('setup interaktiv', async () => {
     [/Ordner hinzufügen/, () => PROJ],
     [/Weiteren Ordner/, () => 'n'],
     [/Tunnel/, () => 'none'],
-    [/Freigabe-Modus/, () => ''],
+    [/Schnellmodus einschalten/, () => ''],
   ];
   let i = 0;
   child.stderr.on('data', (d) => { out += d; });
@@ -77,6 +77,9 @@ test('setup interaktiv', async () => {
   assert.match(out, /Gespeichert/);
   const cfg = JSON.parse(fs.readFileSync(path.join(HOME, 'config.json'), 'utf8'));
   assert.equal(cfg.projects[0].path, fs.realpathSync(PROJ));
+  assert.equal(cfg.mode, 'schnell', 'Schnellmodus ist der Vorschlag im Setup');
+  assert.equal(cfg.approvals.mode, 'chatgpt');
+  assert.ok(cfg.claude.allowedTools.includes('Bash(npm:*)'));
   const secrets = JSON.parse(fs.readFileSync(path.join(HOME, 'secrets.json'), 'utf8'));
   assert.match(secrets.passphrase, /^scrypt\$/);
   assert.ok(!JSON.stringify(secrets).includes('ein sehr langes'));
@@ -84,6 +87,18 @@ test('setup interaktiv', async () => {
   assert.equal((fs.statSync(HOME).mode & 0o777), 0o700);
   cfg.port = await freePort();
   fs.writeFileSync(path.join(HOME, 'config.json'), JSON.stringify(cfg));
+});
+
+test('bridge mode schaltet um', () => {
+  assert.match(run('mode', 'standard').out, /Betriebsart: standard \(Freigaben im Dashboard\)/);
+  let cfg = JSON.parse(fs.readFileSync(path.join(HOME, 'config.json'), 'utf8'));
+  assert.equal(cfg.approvals.mode, 'dashboard');
+  assert.ok(!cfg.claude.allowedTools.includes('Bash(npm:*)'));
+  assert.match(run('mode', 'schnell').out, /ChatGPT-Chat/);
+  cfg = JSON.parse(fs.readFileSync(path.join(HOME, 'config.json'), 'utf8'));
+  assert.equal(cfg.approvals.mode, 'chatgpt');
+  assert.match(run('mode').out, /Betriebsart: schnell/);
+  assert.notEqual(run('mode', 'quatsch').code, 1, 'unbekannte Art zeigt nur den Stand');
 });
 
 test('Home-Verzeichnis darf nicht freigegeben werden', () => {

@@ -7,7 +7,7 @@ import http from 'node:http';
 import readline from 'node:readline';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { ensureHome, loadConfig, saveConfig, paths, DEFAULT_CONFIG, refuseRoot, VERSION } from '../src/config.js';
+import { ensureHome, loadConfig, saveConfig, paths, DEFAULT_CONFIG, refuseRoot, VERSION, applyMode, MODES } from '../src/config.js';
 import { Secrets } from '../src/secrets.js';
 import { Audit } from '../src/audit.js';
 import { hashPassphrase, newTotpSecret, totpUri, totpAt } from '../src/auth.js';
@@ -163,13 +163,15 @@ async function setup() {
     cfg.publicUrl = ''; // kommt beim Start vom Tunnel
   }
 
-  out('\nFreigaben für riskante Aktionen:');
-  out('  dashboard – Bestätigung im Bridge-Dashboard (sicher; eigener Login)');
-  out('  chatgpt   – Bestätigung im ChatGPT-Chat (bequemer; ChatGPT fragt nach)');
-  for (;;) {
-    const m = await ask('Freigabe-Modus', { def: cfg.approvals.mode });
-    if (['dashboard', 'chatgpt'].includes(m)) { cfg.approvals.mode = m; break; }
-  }
+  out('\nBetriebsart:');
+  out('  Schnellmodus – für jemanden, der selbst am Mac sitzt und über ChatGPT arbeitet:');
+  out('                 Bestätigungen direkt im ChatGPT-Chat, Claude Code darf npm, node,');
+  out('                 git add/commit und Branches ohne Rückfrage. git push, Löschen usw.');
+  out('                 fragt ChatGPT weiterhin nach.');
+  out('  Standard     – Bestätigungen nur im Bridge-Dashboard, Claude Code mit kleiner Befehlsliste.');
+  const fast = await yesNo('Schnellmodus einschalten?', cfg.mode ? cfg.mode === 'schnell' : true);
+  applyMode(cfg, fast ? 'schnell' : 'standard');
+  out(`Betriebsart: ${cfg.mode}. Später umschalten: bridge mode schnell|standard`);
 
   saveConfig(cfg, p);
   new Audit(p.audit).log('setup', { existing, projects: cfg.projects.map((x) => x.path), tunnel: cfg.tunnel.provider });
@@ -327,7 +329,8 @@ Einrichtung
   bridge setup                 Passphrase, Authenticator, Projektordner, Tunnel
   bridge projects [add <pfad> [name] | remove <name>]
   bridge tunnel <tailscale|cloudflared|cloudflared-named|none>
-  bridge approvals <dashboard|chatgpt>   wo riskante Aktionen bestätigt werden
+  bridge mode <schnell|standard>         Schnellmodus: Bestätigung im Chat, Claude darf mehr
+  bridge approvals <dashboard|chatgpt>   nur den Ort der Bestätigung ändern
   bridge openai <enable|disable>         optionaler Chat über die OpenAI-API (kostet)
   bridge autostart <enable|disable|status|show>
 
@@ -399,6 +402,18 @@ async function main() {
       if (args[0] !== 'cloudflared-named') cfg.publicUrl = '';
       saveConfig(cfg, p);
       return out(`Tunnel: ${args[0]}. Gilt nach bridge restart.`);
+    }
+    case 'mode': {
+      const cfg = loadConfig(p);
+      if (!MODES[args[0]]) {
+        return out(`Betriebsart: ${cfg.mode || 'standard'} (Freigaben: ${cfg.approvals.mode}, Claude-Werkzeuge: ${cfg.claude.allowedTools.length})\nUmschalten: bridge mode schnell | bridge mode standard`);
+      }
+      applyMode(cfg, args[0]);
+      saveConfig(cfg, p);
+      new Audit(p.audit).log('mode', { mode: args[0] });
+      out(`Betriebsart: ${args[0]} (Freigaben im ${cfg.approvals.mode === 'chatgpt' ? 'ChatGPT-Chat' : 'Dashboard'}).`);
+      if (await running()) out('Gilt nach: bridge restart');
+      return;
     }
     case 'approvals': {
       const cfg = loadConfig(p);

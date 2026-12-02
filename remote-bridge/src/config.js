@@ -163,3 +163,41 @@ export function refuseRoot() {
     throw new Error('Die Bridge läuft absichtlich nicht als root. Bitte als normaler Benutzer starten.');
   }
 }
+
+// ---------- Betriebsarten ----------
+// schnell:  für jemanden, der selbst am Mac sitzt und über ChatGPT arbeitet.
+//           Bestätigungen im Chat statt im Dashboard; Claude Code darf typische
+//           Entwicklungsbefehle (npm, node, git add/commit, Branches) ohne Rückfrage
+//           ausführen. git push, Löschen usw. über die Bridge brauchen weiter eine
+//           Bestätigung – nur eben im Chat.
+// standard: Bestätigungen im Dashboard, Claude Code nur mit kleiner Befehlsliste.
+export const SCHNELL_TOOLS = [
+  'Read', 'Edit', 'Write', 'Glob', 'Grep', 'TodoWrite', 'WebSearch', 'WebFetch',
+  'Bash(ls:*)', 'Bash(cat:*)', 'Bash(head:*)', 'Bash(tail:*)', 'Bash(wc:*)', 'Bash(find:*)', 'Bash(grep:*)',
+  'Bash(mkdir:*)', 'Bash(touch:*)', 'Bash(cp:*)',
+  'Bash(npm:*)', 'Bash(npx:*)', 'Bash(pnpm:*)', 'Bash(yarn:*)', 'Bash(node:*)', 'Bash(python3:*)',
+  'Bash(git status:*)', 'Bash(git diff:*)', 'Bash(git log:*)', 'Bash(git show:*)', 'Bash(git add:*)',
+  'Bash(git commit:*)', 'Bash(git switch:*)', 'Bash(git checkout -b:*)', 'Bash(git branch:*)',
+  'Bash(git stash:*)', 'Bash(git fetch:*)', 'Bash(git pull:*)',
+];
+
+export const MODES = {
+  schnell: {
+    approvals: { mode: 'chatgpt' },
+    claude: { defaultPermissionMode: 'acceptEdits', allowedTools: SCHNELL_TOOLS },
+  },
+  standard: {
+    approvals: { mode: DEFAULT_CONFIG.approvals.mode },
+    claude: { defaultPermissionMode: DEFAULT_CONFIG.claude.defaultPermissionMode, allowedTools: DEFAULT_CONFIG.claude.allowedTools },
+  },
+};
+
+export function applyMode(cfg, name) {
+  const m = MODES[name];
+  if (!m) throw new Error(`Unbekannte Betriebsart: ${name} (schnell | standard)`);
+  cfg.mode = name;
+  cfg.approvals.mode = m.approvals.mode;
+  cfg.claude.defaultPermissionMode = m.claude.defaultPermissionMode;
+  cfg.claude.allowedTools = [...m.claude.allowedTools];
+  return cfg;
+}

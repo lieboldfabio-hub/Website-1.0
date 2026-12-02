@@ -86,7 +86,25 @@ bestätigst.
 3. **Projektordner** – nur dort darf gearbeitet werden. Das ganze Home-Verzeichnis wird
    abgelehnt.
 4. **Tunnel** – siehe Abschnitt 3.
-5. **Freigabe-Modus** – wo riskante Aktionen bestätigt werden, siehe Abschnitt 6.
+5. **Schnellmodus** (Vorschlag: ja) – für jemanden, der selbst am Mac sitzt und über ChatGPT
+   arbeitet. Siehe unten.
+
+### Schnellmodus
+
+Gedacht für den Alltag: ChatGPT sagt, Claude Code macht – ohne Umweg übers Dashboard.
+
+| | Schnellmodus | Standard |
+|---|---|---|
+| Bestätigung riskanter Aktionen (`git push`, Löschen, …) | direkt im ChatGPT-Chat (Werkzeug `approve_action`, ChatGPT fragt dich vorher) | nur im Bridge-Dashboard mit eigener Anmeldung |
+| Claude Code darf ohne Rückfrage | Dateien lesen/schreiben, `npm`, `npx`, `node`, `python3`, `git add/commit/switch/branch/pull`, `ls`, `mkdir`, … | Dateien lesen/schreiben, `git status/diff/log`, `npm test`, `npm run`, `ls` |
+| Immer gesperrt (`sudo`, Schlüsselbund, …) | ja | ja |
+
+Umschalten jederzeit: `bridge mode schnell` bzw. `bridge mode standard`, danach `bridge restart`.
+
+Der Preis: Im Schnellmodus kann Claude Code über `npm`, `npx`, `node` und `python3` beliebigen
+Code im Projektordner ausführen, und die Bestätigung hängt daran, dass ChatGPT vor
+`approve_action` nachfragt. Für jemanden, der selbst vor dem Mac sitzt und zusieht, ist das
+vertretbar; für Zugriff aus der Ferne ohne Aufsicht ist Standard die bessere Wahl.
 
 ---
 
@@ -240,7 +258,8 @@ dieselben Werkzeuge, Regeln und Freigaben wie in ChatGPT. Abschalten: `bridge op
 | `bridge unlock` | entsperren und Tunnel wieder öffnen |
 | `bridge projects add <pfad> [name]` / `remove <name>` | Projektordner |
 | `bridge tunnel <tailscale\|cloudflared\|cloudflared-named\|none>` | Tunnel wählen |
-| `bridge approvals <dashboard\|chatgpt>` | Freigabe-Modus |
+| `bridge mode <schnell\|standard>` | Betriebsart (Abschnitt 2) |
+| `bridge approvals <dashboard\|chatgpt>` | nur den Ort der Bestätigung ändern |
 | `bridge autostart enable\|disable\|status` | Start bei Anmeldung (launchd), nur auf ausdrücklichen Wunsch |
 | `bridge audit [n]` / `bridge audit verify` / `bridge logs` | Protokoll, Prüfung, Serverlog |
 | `./scripts/uninstall-macos.sh` | alles entfernen inkl. Schlüsselbund-Einträgen |
@@ -272,7 +291,7 @@ Nur die wichtigsten Schlüssel; alle Standardwerte stehen in `src/config.js`. Na
 ## 8. Was getestet ist – und was nicht
 
 Gebaut und getestet in einer Linux-Cloud-Umgebung (Node 22), als normaler Benutzer.
-`npm test` führt 40 Tests aus:
+`npm test` führt 43 Tests aus:
 
 | Bereich | Status |
 |---|---|
@@ -282,6 +301,7 @@ Gebaut und getestet in einer Linux-Cloud-Umgebung (Node 22), als normaler Benutz
 | Terminal: Ausgabe, Exit-Codes, Zeitlimit, Abbruch samt Kindprozessen, fortlaufende Ausgabe | getestet |
 | Regeln: Sperren, Freigaben (erteilen/ablehnen), Ordnergrenzen, Symlinks, `.env`, Umgebungsfilter | getestet |
 | Dateien, git, gh (Einstufung), mehrstufige Abläufe | getestet |
+| Schnellmodus: Umschalten, Bestätigung über `approve_action` | getestet |
 | Claude Code: Auftrag, Ergebnis, Session fortsetzen, Fehler, Abbruch | getestet mit Attrappe **und** einmal live mit echtem Claude Code (Lesen, Fortsetzen derselben Session, Datei anlegen) |
 | Dashboard: Login, Freigabe, Claude-Auftrag, Live-Ausgabe | im Browser (Chromium, iPhone-Größe) durchgespielt |
 | OpenAI-Responses-Chat | gegen eine nachgebaute API getestet – **nicht** gegen die echte (kein Schlüssel, Host gesperrt) |
